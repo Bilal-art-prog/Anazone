@@ -1,0 +1,248 @@
+/* Luxury hero. All classes are prefixed lx- so nothing leaks into the rest of the site.
+   Brand colours: change --lx-accent (e.g. to #D4A373 for the Anazone gold) and --lx-canvas. */
+.lx-canvas {
+  --lx-accent: #D7F536;
+  --lx-accent-ink: #141613;
+  --lx-canvas: var(--bg, #D6DEC6); /* follows the page background so the frame blends into the sections below */
+  --lx-pad: clamp(10px, 2.2vw, 28px);
+  background: var(--lx-canvas);
+  padding: var(--lx-pad);
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+}
+.lx-num { font-variant-numeric: tabular-nums; }
+
+/* pin: the track is taller than the stage by --lx-pin, and the stage sticks while that extra scroll happens */
+.lx-track { --lx-pin: 55vh; }
+.lx-track::after { content: ""; display: block; height: var(--lx-pin); } /* real block: sticky only counts content, not padding */
+.lx-track > .lx-stage { position: sticky; top: var(--lx-pad); }
+
+/* ---------- stage ---------- */
+.lx-stage {
+  --px: 0; --py: 0;
+  --lx-rise: 0px;          /* set by JS from scroll progress */
+  --lx-rise-factor: .15;   /* start offset of ANAZONE, fraction of hero height (read by JS) */
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: calc(100svh - var(--lx-pad) * 2);
+  border-radius: clamp(20px, 2.6vw, 34px);
+  color: #fff; background: #1d2a33;
+  box-shadow: 0 30px 80px -30px rgba(40, 52, 30, .45);
+}
+.lx-layer { position: absolute; inset: -3%; pointer-events: none; }
+.lx-bg {
+  background-size: cover; background-position: center 30%;
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0) scale(1.04);
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  animation: lxZoom 1.6s cubic-bezier(.2, .8, .2, 1) both;
+}
+/* depth sandwich: 1 photo (back) -> 2 ANAZONE text -> 3 peaks cutout (front, aligned 1:1 with the photo) */
+.lx-back { z-index: 1; }
+.lx-front { z-index: 3; }
+/* copy of the word in front of the peaks: fades in during the second half of the scroll pin (--lx-reveal, set by JS) */
+.lx-watermark.lx-watermark-front { z-index: 3; opacity: var(--lx-reveal, 0); }
+.lx-watermark-front span { color: rgba(255, 255, 255, .5); text-shadow: 0 6px 40px rgba(10, 25, 45, .25); }
+/* fallback when no cutout image is configured: a soft mask over a second copy of the photo */
+.lx-front-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--ridge-a, 30%), #000 var(--ridge-b, 46%));
+          mask-image: linear-gradient(to bottom, transparent var(--ridge-a, 30%), #000 var(--ridge-b, 46%));
+}
+.lx-shade {
+  inset: 0; z-index: 4;
+  background:
+    linear-gradient(180deg, rgba(6, 12, 20, .55) 0%, rgba(6, 12, 20, 0) 22%),
+    linear-gradient(0deg, rgba(6, 10, 8, .62) 0%, rgba(6, 10, 8, 0) 42%),
+    linear-gradient(90deg, rgba(6, 10, 14, .42) 0%, rgba(6, 10, 14, 0) 48%);
+}
+
+/* ---------- watermark ---------- */
+.lx-watermark {
+  position: absolute; left: 0; right: 0; z-index: 2;
+  top: clamp(64px, 10%, 120px);
+  text-align: center; pointer-events: none; user-select: none;
+  /* --lx-rise (scroll) pushes the word down behind the peaks; it eases to 0 as you scroll */
+  transform: translate3d(calc(var(--px) * -26px), calc(var(--lx-rise) + var(--py) * -12px), 0);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+.lx-watermark span {
+  display: inline-block;
+  font-weight: 800; line-height: .82; letter-spacing: -.035em; white-space: nowrap;
+  font-size: clamp(64px, 16.5vw, 300px);
+  color: rgba(255, 255, 255, .36);
+  text-shadow: 0 2px 30px rgba(255, 255, 255, .12);
+  animation: lxFade 1.4s .2s ease-out both;
+}
+
+/* ---------- nav ---------- */
+.lx-nav {
+  position: relative; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: clamp(12px, 2vw, 22px) clamp(12px, 3.4vw, 44px) 0;
+  padding: 7px 7px 7px 18px; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .24);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.lx-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .06em; }
+/* navbar emblem: continuous clockwise spin, the wordmark next to it stays still */
+.lx-logo { width: 34px; height: 34px; flex-shrink: 0; animation: spinClockwise 12s linear infinite; will-change: transform; }
+@keyframes spinClockwise { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.lx-links { display: none; gap: clamp(18px, 2.4vw, 36px); font-size: 14px; font-weight: 500; }
+.lx-link { position: relative; opacity: .86; transition: opacity .25s; padding: 4px 0; }
+.lx-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px; background: currentColor;
+  transform: scaleX(0); transform-origin: right; transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.lx-link:hover, .lx-link:focus-visible { opacity: 1; }
+.lx-link:hover::after, .lx-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.lx-nav-right { display: flex; align-items: center; gap: 8px; }
+.lx-book {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 5px 5px 5px 18px; border-radius: 999px;
+  background: var(--lx-accent); color: var(--lx-accent-ink); font-size: 14px; font-weight: 600;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+}
+.lx-book-badge {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: #fff; color: #141613; transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.lx-book:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(215, 245, 54, .55); }
+.lx-book:hover .lx-book-badge { transform: rotate(-90deg); }
+.lx-burger {
+  display: grid; place-content: center; gap: 5px; width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3);
+}
+.lx-burger span { display: block; width: 16px; height: 1.6px; background: #fff; border-radius: 2px; transition: transform .3s; }
+.lx-burger[aria-expanded="true"] span:first-child { transform: translateY(3.3px) rotate(45deg); }
+.lx-burger[aria-expanded="true"] span:last-child { transform: translateY(-3.3px) rotate(-45deg); }
+.lx-menu {
+  position: absolute; top: calc(100% + 10px); right: 0; left: 0;
+  display: grid; padding: 8px; border-radius: 22px;
+  background: rgba(14, 20, 18, .78); border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  animation: lxUp .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+.lx-menu a { padding: 13px 16px; border-radius: 14px; font-weight: 500; }
+.lx-menu a:hover { background: rgba(255, 255, 255, .08); }
+
+/* ---------- content grid (mobile first: single column) ---------- */
+.lx-grid {
+  position: relative; z-index: 5; flex: 1;
+  display: grid; gap: 28px; align-content: end;
+  padding: clamp(110px, 30vw, 200px) clamp(18px, 3.4vw, 56px) clamp(22px, 3vw, 44px);
+}
+.lx-title { font-size: clamp(38px, 4.8vw, 74px); font-weight: 600; line-height: 1.04; letter-spacing: -.035em; text-shadow: 0 4px 30px rgba(0, 0, 0, .25); }
+.lx-title span { display: block; white-space: nowrap; }
+.lx-cta-row { display: flex; align-items: center; gap: 10px; margin-top: clamp(22px, 3vw, 36px); }
+.lx-btn {
+  display: inline-flex; align-items: center; padding: 15px 26px; border-radius: 999px;
+  background: var(--lx-accent); color: var(--lx-accent-ink); font-size: 14.5px; font-weight: 600;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+}
+.lx-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -10px rgba(215, 245, 54, .6); }
+.lx-circle {
+  display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
+  background: #fff; color: #141613; transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s;
+}
+.lx-circle:hover { transform: translateY(-3px) rotate(-90deg); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .5); }
+
+.lx-center { display: flex; flex-direction: column; align-items: center; }
+.lx-card {
+  --lx-rx: 0deg; --lx-ry: 0deg; --lx-lift: 0px; --lx-scale: 1; --lx-gx: 50%; --lx-gy: 0%;
+  position: relative; width: 270px; max-width: 100%; padding: 8px; border-radius: 24px; background: #fff; color: #141613;
+  box-shadow: 0 30px 60px -22px rgba(0, 0, 0, .55);
+  transform: perspective(1000px) rotateX(var(--lx-rx)) rotateY(var(--lx-ry)) translateY(var(--lx-lift)) scale(var(--lx-scale));
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .45s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+.lx-card.is-tilting { transition: transform .12s ease-out, box-shadow .45s cubic-bezier(.22, 1, .36, 1); } /* follow the cursor closely */
+@media (hover: hover) {
+  .lx-card:hover {
+    --lx-lift: -6px; --lx-scale: 1.03;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 18px 30px -12px rgba(0, 0, 0, .35), 0 50px 90px -30px rgba(0, 0, 0, .65), 0 0 0 1px rgba(215, 245, 54, .35);
+  }
+}
+/* specular sheen that follows the cursor */
+.lx-glare {
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at var(--lx-gx) var(--lx-gy), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, 0) 65%);
+  mix-blend-mode: screen; transition: opacity .4s ease;
+}
+.lx-card:hover .lx-glare { opacity: 1; }
+.lx-card-media { position: relative; display: block; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 18px; background: #c9d1c0; }
+.lx-card-media img, .lx-card-media video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.lx-card:hover .lx-card-media img, .lx-card:hover .lx-card-media video { transform: scale(1.05); }
+.lx-card-cap {
+  position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 26px 12px 11px; color: #fff; font-size: 12.5px; font-weight: 600;
+  background: linear-gradient(0deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0));
+}
+.lx-card-cap span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.lx-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 6px 6px 10px; }
+.lx-card-foot h2 { font-size: 17px; font-weight: 600; line-height: 1.18; letter-spacing: -.01em; }
+.lx-card-foot small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #6b7066; }
+.lx-card-go {
+  flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--lx-accent); color: var(--lx-accent-ink);
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1), box-shadow .45s;
+}
+.lx-card:hover .lx-card-go { transform: translateX(4px) rotate(-45deg) scale(1.08); box-shadow: 0 8px 18px -6px rgba(176, 204, 20, .9); }
+.lx-support { max-width: 300px; margin-top: 18px; text-align: center; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 12px rgba(0, 0, 0, .45); }
+
+.lx-right { display: flex; justify-content: center; }
+.lx-trust {
+  width: min(100%, 300px); padding: 16px 18px; border-radius: 20px;
+  background: rgba(22, 28, 20, .3); border: 1px solid rgba(255, 255, 255, .26);
+  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.lx-trust-top { display: flex; align-items: center; gap: 12px; }
+.lx-avatars { display: flex; }
+.lx-avatars span {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .9); color: #17190f; font-size: 12px; font-weight: 700;
+}
+.lx-avatars span + span { margin-left: -10px; }
+.lx-score { font-size: clamp(32px, 3vw, 40px); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.lx-score small { font-size: .62em; opacity: .9; }
+.lx-trust p { margin-top: 10px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
+
+/* ---------- tablet ---------- */
+@media (min-width: 768px) {
+  .lx-links { display: flex; }
+  .lx-burger, .lx-menu { display: none; }
+  .lx-grid { grid-template-columns: minmax(0, 1fr) 300px; align-items: end; padding-top: clamp(150px, 22vw, 240px); }
+  .lx-left { align-self: center; }
+  .lx-right { grid-column: 1 / -1; justify-content: flex-end; }
+}
+
+/* ---------- desktop: three columns like the reference ---------- */
+@media (min-width: 1100px) {
+  .lx-grid { grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); align-items: end; column-gap: 40px; padding-top: clamp(170px, 18vw, 260px); }
+  .lx-left { align-self: center; padding-bottom: 6vh; }
+  .lx-right { grid-column: auto; justify-content: flex-end; align-self: end; }
+}
+
+/* ---------- motion ---------- */
+.lx-in { animation: lxUp .9s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) backwards; } /* backwards: lets :hover transforms work after the entrance */
+@keyframes lxUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes lxFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lxZoom { from { scale: 1.08; } to { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lx-track { --lx-pin: 0px; }
+  .lx-logo { animation: none; }
+  .lx-in, .lx-watermark span, .lx-bg, .lx-menu { animation: none; }
+  .lx-bg, .lx-watermark, .lx-card, .lx-card-go, .lx-glare, .lx-btn, .lx-circle, .lx-book, .lx-book-badge, .lx-card-media img, .lx-card-media video { transition: none; }
+  .lx-card:hover { --lx-scale: 1; --lx-lift: 0px; }
+}
+
+/* ---------- small phones: keep the nav on one line ---------- */
+.lx-book { white-space: nowrap; }
+@media (max-width: 767px) { .lx-stage { --lx-rise-factor: .28; } .lx-track { --lx-pin: 40vh; } }
+@media (max-width: 420px) {
+  .lx-nav { padding-left: 14px; }
+  .lx-brand { font-size: 15px; letter-spacing: .04em; }
+  .lx-brand svg, .lx-brand .lx-logo { width: 28px; height: 28px; }
+  .lx-brand { gap: 8px; }
+  .lx-book { padding-left: 14px; gap: 8px; font-size: 13px; }
+}

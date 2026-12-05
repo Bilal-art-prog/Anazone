@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anazone Adventures: live prototype (design E, scroll 3D hero)
 
-## Getting Started
+Run on your computer (Node 18+):
 
-First, run the development server:
+    npm install
+    npm run videos      # downloads free Pexels clips into public/videos (see below if it fails)
+    npm run dev         # open http://localhost:3000
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Hero video
+The hero plays `public/videos/hero.mp4`. Without it, an animated mountain scene shows instead.
+If `npm run videos` is refused, download manually (Pexels, free for commercial use) and save as:
+- public/videos/hero.mp4  <- https://www.pexels.com/video/pakistan-hunza-valley-19150353/
+- public/videos/hunza-aerial.mp4 <- https://www.pexels.com/video/aerial-view-of-autumnal-hunza-valley-and-karakoram-highway-33036290/
+- public/videos/hikers.mp4 <- https://www.pexels.com/video/drone-footage-of-hikers-walking-on-mountain-peak-6026127/
+Tip: compress to about 6-10 MB (1080p, H.264, no audio) so it loads fast on mobile data. Later replace with Anazone's own footage.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things are
+- components/Hero.tsx : scroll-driven hero (GSAP ScrollTrigger), day/night, video
+- app/page.tsx : sections, pinned horizontal destinations, 3D card reveals, Lenis smooth scroll
+- lib/data.ts : trips, places, steps (will move to the database + admin panel)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See CLAUDE.md for project context and the next steps (database and admin panel).
