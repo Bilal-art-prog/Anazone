@@ -1,6 +1,6 @@
 # Anazone Adventures website
 
-Client: Anazone Adventures, a northern-Pakistan travel agency in Rawalpindi. Domain: anazoneadventures.com. English only.
+Client: Anazone Adventures, a northern-Pakistan travel agency in Rawalpindi. Domain: anazonehub.com. English only.
 
 ## Stack
 Next.js 14 (app router, server-rendered; static export was dropped), Tailwind 3, GSAP + ScrollTrigger, Lenis smooth scroll, Postgres on Supabase via `postgres` (postgres.js). SQLite was used until 2026-11-29.
@@ -31,7 +31,7 @@ Run: `npm install`, copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`
 - Pages/sections: hero (video + 3D scroll), places (pinned horizontal), stories (YouTube hover-play), gallery, signature trips, guest feedback, how to book, schools/colleges/universities group quotes, couples/private trips, FAQ, footer.
 - Packages: `lib/packages.ts` (applied once via `meta` key `packages-v1`; 4 updated existing trips in place to keep slugs, 4 new). Fairy Meadows is now live. Tour cards: `components/TourCard.tsx` with the 3D `.btn-3d` "View All Details" button; detail page `app/trips/[slug]`. Summaries are written in our own words.
 - Hotels: 3 per area for now. One admin user.
-- Contact: 0314-9335187, anazoneadventures@gmail.com, Rawalpindi, open 24 hours. Instagram/YouTube/TikTok: @anazoneadventures.
+- Contact: 0314-9335187, anazoneadventures@gmail.com, Office No. 6, Al-Mustafa Plaza, Satellite Town, 6th Road, Rawalpindi, open 24 hours. Instagram/YouTube/TikTok/Facebook: @anazoneadventures.
 
 ## Next phase (design is approved)
 1. DONE: DB, inquiries, reviews, trips (dates/description/publish) + admin. Still TODO: remaining packages (11 + Fairy Meadows draft), hotels (3 per area), offers, blog, admin editing of places/gallery/FAQ.

@@ -15,8 +15,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
 });
 
-// TODO: Replace team/owner placeholder below once real founder & coordinator names are supplied.
-const LEADERSHIP_PLACEHOLDER = "Managed by the Anazone Adventures operations team in Rawalpindi (team/founder names: TODO — add real names when provided).";
+const LEADERSHIP_NOTE = "Founded and led by Anas from our 24-hour Rawalpindi office, with dedicated local tour guides and coordinators supporting every group and private departure.";
 
 const TRIP_VIDEOS = [
   { id: "SBWfRR1gjLk", title: "120+ happy faces at Sharan, only with Anazone" },
@@ -45,7 +44,7 @@ export default function AboutPage() {
               {BRAND_CLARIFICATION}
             </p>
             <p className="mt-4 text-[16px] leading-relaxed" style={{ color: "var(--muted)" }}>
-              Instead of automated checkout carts, every journey begins with a direct conversation on WhatsApp or at our 24-hour Rawalpindi office—so families, university societies, and couples receive honest road guidance, clear inclusions, and transparent quotes. {LEADERSHIP_PLACEHOLDER}
+              Instead of automated checkout carts, every journey begins with a direct conversation on WhatsApp or at our 24-hour Rawalpindi office—so families, university societies, and couples receive honest road guidance, clear inclusions, and transparent quotes. {LEADERSHIP_NOTE}
             </p>
 
             <h2 className="h-sans mt-10 text-2xl font-semibold">What Every Trip Includes</h2>

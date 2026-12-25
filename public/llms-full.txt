@@ -8,6 +8,7 @@ Preview URL: https://anazone-sand.vercel.app/
 Anazone Adventures is a Rawalpindi-based tour operator offering group tours, school and university educational trips, and private custom journeys to Skardu, Hunza, Neelum Valley, Kumrat, Swat, and Naran.
 
 - **Brand clarification:** Our brand name is **Anazone** (Anazone Adventures), **not** Amazon. Our canonical domain is **anazonehub.com**.
+- **Founder:** Anas
 - **Office Address:** Office No. 6, Al-Mustafa Plaza, Satellite Town, 6th Road, Rawalpindi, Punjab, Pakistan
 - **Operating Hours:** Open 24 hours (phone, WhatsApp, and office support)
 - **Phone / WhatsApp:** 0314-9335187 / +92 314 9335187 (https://wa.me/923149335187)

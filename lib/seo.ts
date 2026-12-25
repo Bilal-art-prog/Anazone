@@ -459,6 +459,7 @@ export function travelAgencySchema(s: SiteSettings) {
     "@type": ["TravelAgency", "LocalBusiness", "Organization"],
     name: BRAND_NAME,
     alternateName: "Anazone",
+    founder: { "@type": "Person", name: "Anas" },
     description: `${ENTITY_DESCRIPTION} ${BRAND_CLARIFICATION}`,
     url: SITE_URL,
     logo: absUrl("/icons/icon-512x512.png"),
