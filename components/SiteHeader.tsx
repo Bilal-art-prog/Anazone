@@ -15,11 +15,18 @@ export default function SiteHeader() {
           <BackButton />
           <Link href="/" aria-label="Anazone Adventures home" className="hidden sm:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Anazone Adventures" className="h-9 w-auto md:h-10" style={{ filter: "var(--logof)" }} />
+            <img src="/logo.png" alt="Anazone Adventures" width={180} height={104} className="h-9 w-auto md:h-10" style={{ filter: "var(--logof)" }} />
           </Link>
         </div>
-        <nav className="hidden gap-6 text-sm font-medium md:flex">
-          <Link href="/#places">Places</Link><Link href="/#trips">Trips</Link><Link href="/#how">How to book</Link><Link href="/#faq">FAQ</Link><Link href="/#contact">Contact</Link>
+        <nav className="hidden gap-5 text-sm font-medium lg:flex" aria-label="Main navigation">
+          <Link href="/destinations">Destinations</Link>
+          <Link href="/trips">Trips</Link>
+          <Link href="/schools-colleges-universities">Group Trips</Link>
+          <Link href="/couples-private-trips">Private</Link>
+          <Link href="/offers">Offers</Link>
+          <Link href="/blog">Blog</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
         <div className="flex items-center gap-2">
           <a href={waLink(greet + "I found your website and want to plan a trip.")} className="rounded-full bg-[var(--lime)] text-[#141613] border border-[var(--lime)] px-4 py-2.5 text-sm font-semibold md:px-5">WhatsApp</a>

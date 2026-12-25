@@ -49,7 +49,7 @@ export default function YouTubeLite({ id, title }: { id: string; title: string }
         ) : (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumb(id)} alt="" className="absolute inset-0 h-full w-full object-cover transition-all duration-[1200ms] ease-out group-hover:scale-110 group-hover:saturate-125" />
+            <img src={thumb(id)} alt={title} width={480} height={360} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-all duration-[1200ms] ease-out group-hover:scale-110 group-hover:saturate-125" />
             <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top,rgba(8,20,14,.8),rgba(8,20,14,.1) 60%)" }} />
             <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(circle at 50% 50%,rgba(215,245,54,.35),transparent 65%)" }} />
             {mode === "hover" && (

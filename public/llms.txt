@@ -1,0 +1,47 @@
+# Anazone Adventures
+
+> Anazone Adventures is a Rawalpindi-based tour operator offering group tours, school and university educational trips, and private custom journeys to Skardu, Hunza, Neelum Valley, Kumrat, Swat, and Naran.
+
+Brand disambiguation: Our brand name is **Anazone** (**Anazone Adventures**), **not** Amazon. Our official canonical website is https://anazonehub.com (preview deployment: https://anazone-sand.vercel.app/).
+
+## Business Facts & Contact (NAP)
+- **Legal / Brand Name:** Anazone Adventures
+- **Location:** Office No. 6, Al-Mustafa Plaza, Satellite Town, 6th Road, Rawalpindi, Punjab, Pakistan
+- **Hours:** Open 24 hours
+- **Phone / WhatsApp:** 0314-9335187 (+92 314 9335187) — https://wa.me/923149335187
+- **Email:** anazoneadventures@gmail.com
+- **Booking Method:** WhatsApp inquiry only. No online payment or checkout on the website.
+- **Social Channels:**
+  - Instagram: https://www.instagram.com/anazoneadventures
+  - YouTube: https://www.youtube.com/@anazoneadventures
+  - TikTok: https://www.tiktok.com/@anazoneadventures
+  - Facebook: https://www.facebook.com/anazoneadventures
+
+## Core Services
+- **Weekly Group Tours:** Fixed departures from Rawalpindi, Islamabad, Lahore, and Faisalabad (coaster transport, hotel stay, tour guide, meals as per package, sightseeing).
+- **Schools, Colleges & University Trips:** Supervised educational group tours with special group-quote discounts: https://anazonehub.com/schools-colleges-universities
+- **Couples & Private Custom Trips:** Honeymoons and private family tours with separate heated rooms and dedicated vehicles: https://anazonehub.com/couples-private-trips
+- **Group Offers & Seasonal Deals:** https://anazonehub.com/offers
+
+## Tour Packages
+- [Neelum Valley, Taobat & Arang Kel 4-Day Tour](https://anazonehub.com/trips/kashmir-neelum): Four days in upper Neelum Valley covering Dhani & Kutton waterfalls, LOC stop, Jamgarh Waterfall, Taobat, Halmat, Kel, and Arang Kel. Departs every Wednesday night from Lahore, Faisalabad, or Islamabad (starting from PKR 21,999 per person).
+- [Hunza & Naran 5-Day Tour](https://anazonehub.com/trips/hunza-valley): Five days to Hunza via Babusar Top covering Rakaposhi viewpoint, Altit and Baltit forts in Karimabad, Attabad Lake, Hussaini suspension bridge, and Passu Cones. Departs every Tuesday & Friday night from Lahore or Islamabad (starting from PKR 26,999 per person).
+- [Hunza & Skardu 8-Day Grand Tour](https://anazonehub.com/trips/skardu-and-hunza): Eight days combining Gilgit-Baltistan's two flagship valleys: Shangrila, Upper Kachura, Sarfaranga Cold Desert, Deosai Plains & Sheosar Lake in Skardu, plus Karimabad's forts and Attabad Lake in Hunza. Departs every Monday & Friday night from Islamabad (starting from PKR 38,999 per person).
+- [Neelum Valley, Ratti Gali Lake & Arang Kel 4-Day Tour](https://anazonehub.com/trips/neelum-ratti-gali-arang-kel): Four days covering Dhani and Kundal Shahi waterfalls, LOC stop, Sharda, Arang Kel, and Ratti Gali alpine lake. Departs every Wednesday night from Lahore, Faisalabad, or Islamabad (starting from PKR 21,999 per person).
+- [Fairy Meadows & Naran 5-Day Tour](https://anazonehub.com/trips/fairy-meadows-naran): Five days beneath Nanga Parbat including Lulusar Lake, Babusar Top, Raikot Bridge jeep safari to Tato, trek to Fairy Meadows, Beyal Camp, and Naran valley. Departs every Tuesday & Friday night (starting from PKR 26,999 per person).
+- [Skardu Valley 6-Day Tour](https://anazonehub.com/trips/skardu-valley): Six days exploring Shangrila and Upper Kachura lakes, Shigar valley and fort, Sarfaranga Cold Desert, Manthoka Waterfall, Basho valley, and Nanga Parbat viewpoint. Departs every Monday & Friday night (starting from PKR 31,999 per person).
+- [Astore, Rama Meadows, Deosai & Minimarg 6-Day Tour](https://anazonehub.com/trips/astore-rama-deosai-minimarg): Six days covering Rama Meadows and Rama Lake, Chilim valley, Burzil Pass to Minimarg and Domel, Rainbow Lake, and Sheosar Lake across Deosai (price on request).
+- [Complete Neelum Valley 5-Day Tour: Ratti Gali, Taobat & Arang Kel](https://anazonehub.com/trips/complete-neelum-valley): Five days across the entire Neelum corridor including Dhani & Kutton waterfalls, Sharda, Ratti Gali Lake, Arang Kel, and Taobat (starting from PKR 27,999 per person).
+- [Kumrat Valley 4-Day Tour](https://anazonehub.com/trips/kumrat-valley): Four days in Upper Dir visiting Panjkora River, Kumrat cedar forest, Jahaz Banda meadows, and Katora Lake.
+- [Swat & Kalam 3-Day Tour](https://anazonehub.com/trips/swat-and-kalam): Three days covering Malam Jabba, Kalam valley, Ushu Forest, and Mahodand Lake.
+
+## Destinations & Guides
+- [All Destinations](https://anazonehub.com/destinations)
+- [Hunza Valley](https://anazonehub.com/destinations/hunza) | [Skardu & Deosai](https://anazonehub.com/destinations/skardu) | [Neelum Valley](https://anazonehub.com/destinations/neelum)
+- [Swat & Kalam](https://anazonehub.com/destinations/swat-and-kalam) | [Naran & Kaghan](https://anazonehub.com/destinations/naran-and-kaghan) | [Kumrat Valley](https://anazonehub.com/destinations/kumrat) | [Fairy Meadows](https://anazonehub.com/destinations/fairy-meadows)
+- [Travel Blog & In-Depth Guides](https://anazonehub.com/blog)
+- [Frequently Asked Questions (23 Q&As)](https://anazonehub.com/faq)
+- [About Anazone Adventures](https://anazonehub.com/about)
+- [Booking & Group Policies](https://anazonehub.com/policies)
+- [Contact Us](https://anazonehub.com/contact)
+- Full Knowledge File: https://anazonehub.com/llms-full.txt

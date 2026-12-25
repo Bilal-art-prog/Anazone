@@ -1,19 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "./fonts.css";
 import "./globals.css";
 import SiteProvider from "@/components/SiteProvider";
 import { getSettings } from "@/lib/db";
 import { setSite } from "@/lib/site";
+import { BRAND_NAME, OG_IMAGE, SITE_URL, TARGET_KEYWORDS, travelAgencySchema } from "@/lib/seo";
 
-export const dynamic = "force-dynamic"; // settings come from the database on every request
+export const revalidate = 60;
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://anazoneadventures.com";
-const siteTitle = "Anazone Adventures | Northern Pakistan tours";
-const siteDescription = "Group, school and private tours to Hunza, Skardu, Swat, Neelum and more. Quote on WhatsApp.";
+const siteTitle = "Northern Pakistan Tours Rawalpindi | Anazone Adventures";
+const siteDescription = "Group, school & private Northern Pakistan tour packages from Rawalpindi to Hunza, Skardu, Swat, Neelum, Naran & Kumrat. Quote on WhatsApp.";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#141915",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(baseUrl),
+  metadataBase: new URL(SITE_URL),
   title: siteTitle,
   description: siteDescription,
+  keywords: TARGET_KEYWORDS,
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
@@ -27,17 +36,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "/",
-    siteName: "Anazone Adventures",
+    url: SITE_URL,
+    siteName: BRAND_NAME,
     title: siteTitle,
     description: siteDescription,
-    images: [{ url: "/img/hunza-valley.jpg", width: 1680, height: 826, alt: siteTitle }],
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Anazone Adventures Northern Pakistan Tours" }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/img/hunza-valley.jpg"],
+    images: [OG_IMAGE],
   },
 };
 
@@ -45,26 +54,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // admin-edited settings (contact, social, hero...) for this request: server components read them via site()
   const settings = await getSettings();
   setSite(settings);
-  const orgLd = {
-    "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    name: "Anazone Adventures",
-    url: baseUrl,
-    logo: `${baseUrl}/icons/icon-512x512.png`,
-    image: `${baseUrl}${settings.heroBackground || "/img/hunza-valley.jpg"}`,
-    telephone: settings.phone,
-    email: settings.email,
-    address: settings.address,
-    sameAs: [settings.instagram, settings.youtube, settings.tiktok, settings.facebook].filter(Boolean),
-  };
+  const orgLd = travelAgencySchema(settings);
   return (
     <html lang="en" data-theme="day">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preload" as="image" href={settings.heroFeaturedPoster || "/videos/poster.webp"} fetchPriority="high" />
+        <link rel="preload" as="image" href="/img/hunza-valley-m.webp" media="(max-width: 767px)" fetchPriority="high" />
+        <link rel="preload" as="image" href={settings.heroBackground || "/img/hunza-valley.webp"} media="(min-width: 768px)" fetchPriority="high" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }}

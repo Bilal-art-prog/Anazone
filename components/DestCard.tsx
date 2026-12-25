@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 // Image that fades in once loaded (the card's gradient shows underneath until then, or if it fails).
-export function FadeImg({ src, alt, className = "", eager = false }: { src: string; alt: string; className?: string; eager?: boolean }) {
+export function FadeImg({ src, alt, className = "", eager = false, width = 1024, height = 764 }: { src: string; alt: string; className?: string; eager?: boolean; width?: number; height?: number }) {
   const ref = useRef<HTMLImageElement>(null);
   const [ok, setOk] = useState(false);
   useEffect(() => { const i = ref.current; if (i?.complete && i.naturalWidth) setOk(true); }, [src]);
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img ref={ref} src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async"
+    <img ref={ref} src={src} alt={alt} width={width} height={height} loading={eager ? "eager" : "lazy"} decoding="async"
       onLoad={() => setOk(true)} onError={() => setOk(false)} className={`${className} ${ok ? "is-loaded" : ""}`} />
   );
 }
@@ -28,7 +28,7 @@ export type DestCardProps = {
 
 export default function DestCard({ name, sub, img, g, region, days, href, cta, eager }: DestCardProps) {
   return (
-    <Link href={href} className="dest-card" style={{ background: g }} aria-label={`${name}: ${cta}`}>
+    <Link href={href} className="dest-card" style={{ background: g }}>
       {img && <FadeImg src={img} alt={`${name}, ${sub}`} className="dest-img" eager={eager} />}
       <span className="dest-shade" aria-hidden="true" />
       <span className="dest-pill">{region}{days ? <span className="dest-pill-sep">{days} days</span> : null}</span>

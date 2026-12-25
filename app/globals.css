@@ -28,16 +28,15 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes rf { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 .phcard { background-size: cover; background-position: center; }
 
-/* ---- 3D hover for every button, link-button and card (angles set by pointer in lib/fx.ts) ---- */
-.tilt, a[class*="rounded-full"], button[class*="rounded-full"], .btn3d {
-  --rx: 0deg; --ry: 0deg; --ty: 0px; --sc: 1;
-  transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty)) scale(var(--sc));
-  transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s cubic-bezier(.22,1,.36,1), background-color .4s, border-color .4s, color .4s;
-  transform-style: preserve-3d; will-change: transform;
-}
+/* ---- 3D hover for every button, link-button and card (desktop fine-pointer only to avoid mobile layout/layer overhead) ---- */
 a[class*="rounded-full"], button[class*="rounded-full"], .btn3d { overflow: hidden; cursor: pointer; }
 a[class*="rounded-full"]:not(.fixed):not(.absolute), button[class*="rounded-full"]:not(.fixed):not(.absolute), .btn3d:not(.fixed):not(.absolute) { position: relative; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  .tilt, a[class*="rounded-full"], button[class*="rounded-full"], .btn3d {
+    --rx: 0deg; --ry: 0deg; --ty: 0px; --sc: 1;
+    transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty)) scale(var(--sc));
+    transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s cubic-bezier(.22,1,.36,1), background-color .4s, border-color .4s, color .4s;
+  }
   a[class*="rounded-full"]:hover, button[class*="rounded-full"]:hover, .btn3d:hover { --ty: -2px; --sc: 1.03; box-shadow: 0 12px 26px -12px rgba(24,24,27,.45), 0 0 0 1px rgba(215,245,54,.5); }
 }
 a[class*="rounded-full"]:active, button[class*="rounded-full"]:active, .btn3d:active { --sc: .97; --ty: 0px; transition-duration: .12s; }
@@ -518,6 +517,14 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 .gvp-nothumb.facebook { background: #1877f2; color: #fff; }
 .gvp-nothumb.instagram { background: #d6249f; color: #fff; }
 .gvp-nothumb.tiktok { background: #000; color: #fff; }
+
+/* Skip offscreen layout & paint work until scrolled near */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+/* Mobile performance: avoid expensive backdrop blurs & continuous logo/marquee animations on small screens */
+@media (max-width: 767px) {
+  .dest-pill, .cpack-tag, .exp-label, .trip-pill { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .lx-nav, .lx-trust { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(14, 20, 18, .62) !important; }
+}
 
 /* ---- scroll reveal: fade + upward settle (html.reveal-ready is added by JS, so content never hides without it) ---- */
 html.reveal-ready [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform 1s cubic-bezier(.22,1,.36,1); }

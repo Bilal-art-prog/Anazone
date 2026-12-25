@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { greet, waLink } from "@/lib/data";
 import { validateInquiry } from "@/lib/validate";
 import { useSubmit } from "@/lib/submit";
@@ -207,9 +208,15 @@ export default function CustomTrips({ groupImage, privateImage }: { groupImage?:
             Customized trips, <span className="h-serif font-normal">your way</span>
           </h2>
         </div>
-        <p className="max-w-[460px] text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>
-          Pick a pre-made private package or build your own winter route in seconds—private transport, heated rooms, and same-day quotes.
-        </p>
+        <div>
+          <p className="max-w-[460px] text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>
+            Pick a pre-made private package or build your own winter route in seconds—private transport, heated rooms, and same-day quotes.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-4 text-sm font-semibold">
+            <Link href="/schools-colleges-universities" className="underline">Schools &amp; universities guide &rarr;</Link>
+            <Link href="/couples-private-trips" className="underline">Couples &amp; private trips &rarr;</Link>
+          </div>
+        </div>
       </div>
 
       {/* 4 Pre-Made Customized Trip Cards */}
@@ -222,10 +229,10 @@ export default function CustomTrips({ groupImage, privateImage }: { groupImage?:
                 type="button"
                 onClick={() => applyPreset(p, true)}
                 className="cpack-media text-left"
-                aria-label={`Select ${p.title}`}
               >
+                <span className="sr-only">Select {p.title}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.img} alt={p.title} className="cpack-img" loading="lazy" />
+                <img src={p.img} alt={p.title} width={1024} height={764} className="cpack-img" loading="lazy" />
                 <span className="cpack-tag">{p.tag}</span>
                 <span className="cpack-cap">{p.capacityBadge}</span>
               </button>
@@ -296,7 +303,7 @@ export default function CustomTrips({ groupImage, privateImage }: { groupImage?:
           <div className="mt-6">
             <div className="flex items-baseline justify-between gap-2">
               <div className="cstudio-label">2. Choose destination(s)</div>
-              <span className="text-xs text-white/55">Select one or combine multiple</span>
+              <span className="text-xs text-white/75">Select one or combine multiple</span>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {DESTINATIONS.map((d) => (
@@ -481,7 +488,7 @@ export default function CustomTrips({ groupImage, privateImage }: { groupImage?:
                   {loading ? <><span className="spinner" /> Saving request...</> : "Save & Request Callback"}
                 </button>
               </div>
-              <p className="mt-1 text-center text-[12px] text-white/55">
+              <p className="mt-1 text-center text-[12px] text-white/75">
                 No payment required now &middot; Same-day quote from Rawalpindi
               </p>
             </form>

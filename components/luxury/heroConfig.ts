@@ -8,16 +8,18 @@ export const heroConfig = {
     name: "ANAZONE",            // shown next to the mark in the nav (stays static)
     // NAVBAR LOGO: round emblem that spins clockwise. Square transparent PNG/SVG works best.
     // logo-emblem.png = the mountains/sun/balloon from public/logo.png inside a ring. "" = simple drawn icon.
-    logo: "/logo-emblem.png",
+    logo: "/logo-emblem-sm.png",
     logoSpinSeconds: 12,        // one full turn; 0 = no spin
     watermark: "ANAZONE",       // huge frosted text behind the mountains
     homeHref: "/",
   },
   nav: [
     { label: "Home", href: "/" },
-    { label: "Destinations", href: "/#places" },
-    { label: "Packages", href: "/#trips" },
-    { label: "Contact", href: "/#contact" },
+    { label: "Destinations", href: "/destinations" },
+    { label: "Packages", href: "/trips" },
+    { label: "Offers", href: "/offers" },
+    { label: "Blog", href: "/blog" },
+    { label: "Contact", href: "/contact" },
   ] as NavItem[],
   bookCta: { label: "Book Now", href: "/#contact" },
   headline: ["Travel", "Beyond the", "Expected."],
@@ -25,7 +27,7 @@ export const heroConfig = {
   supportCopy: "Discover remarkable places, hidden escapes, and unforgettable experiences crafted for travelers who expect more.",
   images: {
     // Full-bleed background. Wide photo with sky in the top third works best.
-    background: "/img/hunza-valley.jpg",
+    background: "/img/hunza-valley.webp",
     // FOREGROUND CUTOUT: the same photo with the sky made transparent (PNG or WebP with alpha, SAME size/framing
     // as `background`). It sits in front of the ANAZONE text so the peaks hide it. Generated from hunza-valley.jpg.
     // Set to "" to fall back to a soft gradient mask (ridgeStart/ridgeEnd below).
@@ -34,7 +36,7 @@ export const heroConfig = {
     ridgeEnd: 46,
     // FEATURED CARD VIDEO: portrait .mp4 (H.264, muted, ~1-3 MB). Poster shows instantly before playback.
     featuredVideo: "/videos/hero.mp4",
-    featuredPoster: "/videos/poster.jpg",
+    featuredPoster: "/videos/poster.webp",
     // Used when featuredVideo is "" (falls back to the trip's own image if this is empty too).
     featured: "/img/hiker-glacier.jpg",
     featuredPosition: "50% 50%",

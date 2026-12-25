@@ -98,17 +98,33 @@ export default function LuxuryHero({ featured = null, trust = null }: Props) {
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
     const resize = () => { readFactor(); kick(); };
-    readFactor();
-    tick();
+    if (window.scrollY > 0) {
+      readFactor();
+      tick();
+    }
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", resize);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", kick); window.removeEventListener("resize", resize); };
   }, []);
 
-  // 3) card video: no autoplay for reduced-motion users (poster stays)
+  // 3) card video: start playing after initial paint/LCP so mobile bandwidth isn't blocked
   useEffect(() => {
     const v = video.current;
-    if (v && reducedMotion()) { v.pause(); v.removeAttribute("autoplay"); }
+    if (!v || reducedMotion()) return;
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      void v.play().catch(() => {});
+    };
+    const t = setTimeout(go, 2400);
+    window.addEventListener("pointerdown", go, { once: true, passive: true });
+    window.addEventListener("scroll", go, { once: true, passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("scroll", go);
+    };
   }, []);
 
   // 4) 3D tilt + glare on the featured card (mouse only, max ±6deg)
@@ -141,23 +157,31 @@ export default function LuxuryHero({ featured = null, trust = null }: Props) {
   }, []);
 
   const showTrust = !!trust && trust.count > 0;
-  const bgStyle = { backgroundImage: `url(${C.images.background})` };
+  const bgImg = C.images.background;
+  const bgMob = bgImg === "/img/hunza-valley.webp" ? "/img/hunza-valley-m.webp" : bgImg;
   const fg = C.images.foreground;
+  const fgMob = fg === "/img/hunza-valley-foreground.webp" ? "/img/hunza-valley-foreground-m.webp" : fg;
+  const stageVars = {
+    ["--lx-bg-desktop" as string]: `url(${bgImg})`,
+    ["--lx-bg-mobile" as string]: `url(${bgMob})`,
+    ["--lx-fg-desktop" as string]: fg ? `url(${fg})` : "none",
+    ["--lx-fg-mobile" as string]: fgMob ? `url(${fgMob})` : "none",
+  } as React.CSSProperties;
 
   return (
     <div className="lx-canvas">
       <div ref={track} className="lx-track">
-      <section ref={stage} className="lx-stage" aria-label={`${C.brand.name} travel`}>
+      <section ref={stage} className="lx-stage" style={stageVars} aria-label={`${C.brand.name} travel`}>
         {/* depth sandwich: 1 photo  ->  2 ANAZONE text  ->  3 peaks cutout (hides the text's lower part) */}
-        <div className="lx-layer lx-bg lx-back" style={bgStyle} aria-hidden="true" />
+        <div className="lx-layer lx-bg lx-back" aria-hidden="true" />
         <div className="lx-watermark" aria-hidden="true"><span>{C.brand.watermark}</span></div>
         {fg ? (
-          <div className="lx-layer lx-bg lx-front" style={{ backgroundImage: `url(${fg})` }} aria-hidden="true" />
+          <div className="lx-layer lx-bg lx-front" aria-hidden="true" />
         ) : (
           <div
             className="lx-layer lx-bg lx-front lx-front-mask"
             aria-hidden="true"
-            style={{ ...bgStyle, ["--ridge-a" as string]: `${C.images.ridgeStart}%`, ["--ridge-b" as string]: `${C.images.ridgeEnd}%` }}
+            style={{ backgroundImage: `url(${bgImg})`, ["--ridge-a" as string]: `${C.images.ridgeStart}%`, ["--ridge-b" as string]: `${C.images.ridgeEnd}%` }}
           />
         )}
         <div className="lx-watermark lx-watermark-front" aria-hidden="true"><span>{C.brand.watermark}</span></div>
@@ -212,18 +236,19 @@ export default function LuxuryHero({ featured = null, trust = null }: Props) {
             {featured && (
               <div className="lx-in" style={{ ["--d" as string]: ".35s" }}>
                 <article ref={card} className="lx-card">
-                  <Link href={featured.href} className="lx-card-media" aria-label={`${featured.name}, view trip`}>
+                  <Link href={featured.href} className="lx-card-media">
+                    <span className="sr-only">{featured.name} trip</span>
                     {featured.video ? (
                       <video
                         ref={video}
                         src={featured.video}
                         poster={featured.poster}
-                        autoPlay muted loop playsInline preload="metadata"
+                        muted loop playsInline preload="none"
                         aria-hidden="true"
                       />
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={featured.image} alt={`${featured.name} trip`} style={{ objectPosition: C.images.featuredPosition }} loading="eager" />
+                      <img src={featured.image} alt={`${featured.name} trip`} width={720} height={864} style={{ objectPosition: C.images.featuredPosition }} loading="eager" />
                     )}
                     <div className="lx-card-cap">
                       {featured.rating != null ? (

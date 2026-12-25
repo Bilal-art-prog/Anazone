@@ -19,8 +19,8 @@
 /* ---------- stage ---------- */
 .lx-stage {
   --px: 0; --py: 0;
-  --lx-rise: 0px;          /* set by JS from scroll progress */
   --lx-rise-factor: .15;   /* start offset of ANAZONE, fraction of hero height (read by JS) */
+  --lx-rise: calc(90svh * var(--lx-rise-factor)); /* initial pre-scroll offset before JS runs */
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column;
   min-height: calc(100svh - var(--lx-pad) * 2);
@@ -36,8 +36,12 @@
   animation: lxZoom 1.6s cubic-bezier(.2, .8, .2, 1) both;
 }
 /* depth sandwich: 1 photo (back) -> 2 ANAZONE text -> 3 peaks cutout (front, aligned 1:1 with the photo) */
-.lx-back { z-index: 1; }
-.lx-front { z-index: 3; }
+.lx-back { z-index: 1; background-image: var(--lx-bg-desktop); }
+.lx-front { z-index: 3; background-image: var(--lx-fg-desktop); }
+@media (max-width: 767px) {
+  .lx-back { background-image: var(--lx-bg-mobile, var(--lx-bg-desktop)); }
+  .lx-front { background-image: var(--lx-fg-mobile, var(--lx-fg-desktop)); }
+}
 /* copy of the word in front of the peaks: fades in during the second half of the scroll pin (--lx-reveal, set by JS) */
 .lx-watermark.lx-watermark-front { z-index: 3; opacity: var(--lx-reveal, 0); }
 .lx-watermark-front span { color: rgba(255, 255, 255, .5); text-shadow: 0 6px 40px rgba(10, 25, 45, .25); }
@@ -238,7 +242,11 @@
 
 /* ---------- small phones: keep the nav on one line ---------- */
 .lx-book { white-space: nowrap; }
-@media (max-width: 767px) { .lx-stage { --lx-rise-factor: .28; } .lx-track { --lx-pin: 40vh; } }
+@media (max-width: 767px) {
+  .lx-stage { --lx-rise-factor: .28; }
+  .lx-track { --lx-pin: 40vh; }
+  .lx-bg, .lx-watermark span, .lx-in, .lx-logo { animation: none; }
+}
 @media (max-width: 420px) {
   .lx-nav { padding-left: 14px; }
   .lx-brand { font-size: 15px; letter-spacing: .04em; }

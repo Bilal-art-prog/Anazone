@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { site, waNumber } from "@/lib/site";
+import { BRAND_CLARIFICATION, ENTITY_DESCRIPTION } from "@/lib/seo";
 
 // Brand glyphs (24x24). WhatsApp is the official logo mark (phone handset in a speech bubble).
 const ICONS: Record<string, string> = {
@@ -20,13 +22,32 @@ export default function Footer() {
       <div className="flex flex-wrap justify-between gap-10 pt-11" style={{ borderTop: "1px solid var(--line)" }}>
         <div className="min-w-[260px] flex-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Anazone Adventures" className="h-[76px] w-auto" style={{ filter: "var(--logof)" }} />
+          <img src="/logo.png" alt="Anazone Adventures" width={180} height={104} loading="lazy" className="h-[76px] w-auto" style={{ filter: "var(--logof)" }} />
           <p className="mt-3.5 text-[15px]" style={{ color: "var(--muted)" }}>Your Trip, Your Way</p>
           <p className="mt-1 text-[14px] font-medium" style={{ color: "var(--ink)" }}>Only with Anazone</p>
+          <p className="mt-3 max-w-[320px] text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+            {ENTITY_DESCRIPTION} {BRAND_CLARIFICATION}
+          </p>
         </div>
         <div className="min-w-[220px] flex-1 text-[15px] leading-8" style={{ color: "var(--muted)" }}>
           <div className="mb-1.5 font-semibold" style={{ color: "var(--ink)" }}>Contact</div>
           <div>{S.phone} (call or WhatsApp)</div><div>{S.email}</div><div>{S.address}</div>
+        </div>
+        <div className="min-w-[160px] flex-1 text-[15px] leading-8">
+          <div className="mb-1.5 font-semibold">Explore</div>
+          <nav className="flex flex-col gap-1.5 text-[14.5px]" aria-label="Footer navigation" style={{ color: "var(--muted)" }}>
+            <Link href="/trips" className="hover:underline">Tour Packages</Link>
+            <Link href="/destinations" className="hover:underline">Destinations</Link>
+            <Link href="/schools-colleges-universities" className="hover:underline">School &amp; University Trips</Link>
+            <Link href="/couples-private-trips" className="hover:underline">Couples &amp; Private Trips</Link>
+            <Link href="/offers" className="hover:underline">Group Offers</Link>
+            <Link href="/blog" className="hover:underline">Travel Blog</Link>
+            <Link href="/faq" className="hover:underline">FAQ</Link>
+            <Link href="/about" className="hover:underline">About</Link>
+            <Link href="/policies" className="hover:underline">Booking Policies</Link>
+            <Link href="/contact" className="hover:underline">Contact</Link>
+            <a href="/llms.txt" className="hover:underline">llms.txt</a>
+          </nav>
         </div>
         <div className="min-w-[160px] flex-1 text-[15px] leading-8">
           <div className="mb-1.5 font-semibold">Follow</div>

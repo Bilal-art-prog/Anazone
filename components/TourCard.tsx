@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { bg, fmtDate, greet, waLink } from "@/lib/data";
+import { fmtDate, greet, waLink } from "@/lib/data";
 import { fmtPrice } from "@/lib/packages";
 
 export type TourCardData = {
@@ -30,7 +30,21 @@ export default function TourCard({ t }: { t: TourCardData }) {
   const more = t.highlights.length - hl.length;
   return (
     <article className="trip-card tilt tour-card">
-      <Link href={href} className="tour-media" style={{ background: bg(t.g, t.img) }} aria-label={`${t.name}: view all details`}>
+      <Link href={href} className="tour-media" style={{ background: t.g }}>
+        <span className="sr-only">{t.name}: view all details</span>
+        {t.img && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={t.img}
+            alt={`${t.name} scenic winter landscape in ${t.location || "northern Pakistan"}`}
+            width={1024}
+            height={764}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
+        <span className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,.05) 60%)" }} aria-hidden="true" />
         <span className="tour-days">{dn(t)}</span>
         {t.location && <span className="tour-loc"><Pin />{t.location}</span>}
       </Link>

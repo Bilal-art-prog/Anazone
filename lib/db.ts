@@ -34,8 +34,8 @@ function client(): Sql {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is not set (see .env.example).");
     // On Vercel each function instance gets its own pool; keep it at 1 so many instances don't use up Supabase's pool (15).
-    const serverless = !!process.env.VERCEL;
-    g.__anazoneSql = postgres(url, { prepare: false, ssl: "require", max: serverless ? 1 : 5, idle_timeout: serverless ? 5 : 20, onnotice: () => {} });
+    const single = !!process.env.VERCEL || process.env.NEXT_PHASE === "phase-production-build";
+    g.__anazoneSql = postgres(url, { prepare: false, ssl: "require", max: single ? 1 : 3, idle_timeout: single ? 5 : 15, onnotice: () => {} });
   }
   return g.__anazoneSql;
 }
@@ -43,6 +43,10 @@ function client(): Sql {
 const NOW = "to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')";
 
 async function init(sql: Sql) {
+  try {
+    const done = await sql`SELECT 1 FROM meta WHERE key = 'office-address-v1'`;
+    if (done.length > 0) return;
+  } catch {}
   await sql.unsafe(`
     CREATE TABLE IF NOT EXISTS trips (
       id SERIAL PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, days INTEGER NOT NULL,

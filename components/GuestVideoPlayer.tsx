@@ -113,7 +113,7 @@ export default function GuestVideoPlayer({ videos }: { videos: PlayerVideo[] }) 
                 <button className="gvp-poster" onClick={start} aria-label={`Play: ${v.title}`}>
                   {thumbOf(v) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={thumbOf(v)} src={thumbOf(v)} alt="" />
+                    <img key={thumbOf(v)} src={thumbOf(v)} alt={v.title} width={480} height={360} loading="lazy" />
                   ) : (
                     <span className={`gvp-brandtile ${v.kind}`} aria-hidden="true">
                       <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d={BRAND[v.kind]} /></svg>
@@ -156,7 +156,7 @@ export default function GuestVideoPlayer({ videos }: { videos: PlayerVideo[] }) 
                   <button key={x.id} role="listitem" className={i === idx ? "on" : ""} onClick={() => go(i)} aria-label={`Play ${x.title}`} aria-current={i === idx}>
                     {thumbOf(x) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={thumbOf(x)} alt="" loading="lazy" />
+                      <img src={thumbOf(x)} alt={x.title} width={160} height={90} loading="lazy" />
                     ) : (
                       <span className={`gvp-nothumb ${x.kind}`}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={BRAND[x.kind]} /></svg></span>
                     )}
