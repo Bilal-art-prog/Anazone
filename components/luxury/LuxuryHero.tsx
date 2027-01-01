@@ -72,39 +72,84 @@ export default function LuxuryHero({ featured = null, trust = null }: Props) {
   }, []);
 
   // 2) scroll reveal: the hero is pinned (sticky) for an extra stretch of scroll (--lx-pin). During that stretch
-  //    ANAZONE rises from behind the peaks while the mountains stay put. Progress = how far into the pin we are;
-  //    the drawn offset eases toward the target every frame, so it stays smooth with Lenis or native scrolling.
+  //    ANAZONE rises smoothly from behind the peaks while the mountains stay put.
+  //    All layout metrics are cached on mount & resize (zero getComputedStyle / layout thrashing during scroll).
   useEffect(() => {
     const el = stage.current, tr = track.current;
     if (!el || !tr) return;
-    if (reducedMotion()) { el.style.setProperty("--lx-rise", "0px"); el.style.setProperty("--lx-reveal", "1"); return; }
-    let factor = 0.15, cur = -1, raf = 0, lastP = 0;
-    const readFactor = () => { factor = parseFloat(getComputedStyle(el).getPropertyValue("--lx-rise-factor")) || 0.15; };
-    const target = () => {
-      const r = el.getBoundingClientRect(), t = tr.getBoundingClientRect();
-      const pin = parseFloat(getComputedStyle(tr, "::after").height) || r.height * H.revealScroll;
-      const p = Math.min(1, Math.max(0, -t.top / pin));
+    if (reducedMotion()) {
+      el.style.setProperty("--lx-rise", "0px");
+      el.style.setProperty("--lx-reveal", "1");
+      return;
+    }
+
+    let factor = 0.15;
+    let stageH = 0;
+    let pinH = 1;
+    let trackTop = 0;
+    let cur = -1;
+    let raf = 0;
+    let lastP = 0;
+
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      factor = parseFloat(cs.getPropertyValue("--lx-rise-factor")) || 0.15;
+      stageH = el.offsetHeight || window.innerHeight;
+      const pinVal = parseFloat(getComputedStyle(tr, "::after").height);
+      pinH = pinVal > 10 ? pinVal : Math.max(1, stageH * H.revealScroll);
+      trackTop = tr.getBoundingClientRect().top + window.scrollY;
+    };
+
+    const getTarget = () => {
+      const scrolled = window.scrollY - trackTop;
+      const p = Math.min(1, Math.max(0, scrolled / pinH));
       lastP = p;
       const eased = 1 - (1 - p) * (1 - p);
-      return (1 - eased) * r.height * factor;
+      return (1 - eased) * stageH * factor;
     };
+
+    const apply = (val: number, p: number) => {
+      el.style.setProperty("--lx-rise", `${val.toFixed(1)}px`);
+      // second half of the pin: the in-front copy fades in subtly so every letter ends up crisp & readable
+      el.style.setProperty("--lx-reveal", Math.min(1, Math.max(0, (p - 0.42) / 0.45)).toFixed(3));
+    };
+
     const tick = () => {
-      const t = target();
-      cur = cur < 0 ? t : cur + (t - cur) * 0.14;
-      el.style.setProperty("--lx-rise", `${cur.toFixed(1)}px`);
-      // second half of the pin: the in-front copy fades in, so every letter ends up fully readable
-      el.style.setProperty("--lx-reveal", Math.min(1, Math.max(0, (lastP - 0.4) / 0.45)).toFixed(3));
-      raf = Math.abs(t - cur) > 0.3 ? requestAnimationFrame(tick) : 0;
+      const t = getTarget();
+      cur = cur < 0 ? t : cur + (t - cur) * 0.18;
+      if (Math.abs(t - cur) <= 0.35) {
+        cur = t;
+        apply(cur, lastP);
+        raf = 0;
+      } else {
+        apply(cur, lastP);
+        raf = requestAnimationFrame(tick);
+      }
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    const resize = () => { readFactor(); kick(); };
-    if (window.scrollY > 0) {
-      readFactor();
-      tick();
-    }
+
+    const kick = () => {
+      // Skip work once completely scrolled past the hero pin + stage
+      if (window.scrollY > trackTop + pinH + stageH && cur === 0 && lastP >= 1) return;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const onResize = () => {
+      measure();
+      cur = getTarget();
+      apply(cur, lastP);
+    };
+
+    measure();
+    cur = getTarget();
+    apply(cur, lastP);
+
     window.addEventListener("scroll", kick, { passive: true });
-    window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", kick); window.removeEventListener("resize", resize); };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   // 3) card video: start playing after initial paint/LCP so mobile bandwidth isn't blocked

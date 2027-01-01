@@ -61,18 +61,18 @@
 /* ---------- watermark ---------- */
 .lx-watermark {
   position: absolute; left: 0; right: 0; z-index: 2;
-  top: clamp(64px, 10%, 120px);
+  top: clamp(68px, 10%, 120px);
+  padding-inline: 10px;
   text-align: center; pointer-events: none; user-select: none;
-  /* --lx-rise (scroll) pushes the word down behind the peaks; it eases to 0 as you scroll */
+  /* --lx-rise (scroll) pushes the word down behind the peaks; JS rAF smoothly eases it to 0 as you scroll */
   transform: translate3d(calc(var(--px) * -26px), calc(var(--lx-rise) + var(--py) * -12px), 0);
-  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
   will-change: transform;
 }
 .lx-watermark span {
-  display: inline-block;
-  font-weight: 800; line-height: .82; letter-spacing: -.035em; white-space: nowrap;
-  font-size: clamp(64px, 16.5vw, 300px);
-  color: rgba(255, 255, 255, .36);
+  display: inline-block; max-width: 100%;
+  font-weight: 800; line-height: .84; letter-spacing: -.035em; white-space: nowrap;
+  font-size: clamp(44px, 16vw, 300px);
+  color: rgba(255, 255, 255, .38);
   text-shadow: 0 2px 30px rgba(255, 255, 255, .12);
   animation: lxFade 1.4s .2s ease-out both;
 }
@@ -240,12 +240,25 @@
   .lx-card:hover { --lx-scale: 1; --lx-lift: 0px; }
 }
 
-/* ---------- small phones: keep the nav on one line ---------- */
+/* ---------- small phones: keep the nav on one line & clean ANAZONE mountain reveal ---------- */
 .lx-book { white-space: nowrap; }
 @media (max-width: 767px) {
-  .lx-stage { --lx-rise-factor: .28; }
-  .lx-track { --lx-pin: 40vh; }
+  .lx-stage { --lx-rise-factor: .24; }
+  .lx-track { --lx-pin: 36vh; }
+  .lx-bg { transition: none; transform: scale(1.02); }
+  .lx-watermark {
+    top: clamp(78px, 10.5%, 108px);
+    padding-inline: 12px;
+    transform: translate3d(0, var(--lx-rise), 0);
+  }
+  .lx-watermark span {
+    font-size: clamp(40px, 14.2vw, 104px);
+    letter-spacing: -.03em;
+    color: rgba(255, 255, 255, .44);
+  }
+  .lx-watermark.lx-watermark-front { will-change: transform, opacity; }
   .lx-bg, .lx-watermark span, .lx-in, .lx-logo { animation: none; }
+  .lx-card { will-change: auto; }
 }
 @media (max-width: 420px) {
   .lx-nav { padding-left: 14px; }

@@ -8,7 +8,12 @@ export function initFx() {
   };
   if (typeof window !== "undefined") document.addEventListener("click", bounce);
   if (typeof window === "undefined" || !window.matchMedia("(hover: hover)").matches) return () => { document.removeEventListener("click", bounce); };
-  const move = (e: PointerEvent) => {
+  let raf = 0;
+  let lastEv: PointerEvent | null = null;
+  const flush = () => {
+    raf = 0;
+    const e = lastEv;
+    if (!e) return;
     const el = (e.target as Element | null)?.closest<HTMLElement>(SEL);
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -21,6 +26,10 @@ export function initFx() {
     el.style.setProperty("--ry", `${(px * k).toFixed(2)}deg`);
     el.style.setProperty("--rx", `${(-py * k).toFixed(2)}deg`);
   };
+  const move = (e: PointerEvent) => {
+    lastEv = e;
+    if (!raf) raf = requestAnimationFrame(flush);
+  };
   const out = (e: PointerEvent) => {
     const el = (e.target as Element | null)?.closest<HTMLElement>(SEL);
     if (!el) return;
@@ -29,5 +38,5 @@ export function initFx() {
   };
   document.addEventListener("pointermove", move, { passive: true });
   document.addEventListener("pointerout", out, { passive: true });
-  return () => { document.removeEventListener("click", bounce); document.removeEventListener("pointermove", move); document.removeEventListener("pointerout", out); };
+  return () => { cancelAnimationFrame(raf); document.removeEventListener("click", bounce); document.removeEventListener("pointermove", move); document.removeEventListener("pointerout", out); };
 }

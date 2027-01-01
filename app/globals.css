@@ -8,15 +8,13 @@
   --accent: #18181B; --lime: #D7F536; --gold: #D7F536; --logof: invert(1);
   --sans: "Plus Jakarta Sans", "Sora", "Inter", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif;
 }
-html, body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; transition: background .4s, color .4s; }
-/* stop 3D card entrances (rotateX before they animate in) from creating sideways scroll; clip keeps position: sticky working */
+html, body { background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+/* stop 3D card entrances from creating sideways scroll; clip keeps position: sticky working */
 html, body { overflow-x: clip; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
 .glass { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .h-sans { font-family: var(--sans); }
 .h-serif { font-family: var(--serif); font-style: italic; font-weight: 400; }
-@keyframes marq { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+@keyframes marq { from { transform: translate3d(0,0,0) } to { transform: translate3d(-50%,0,0) } }
 @keyframes twinkle { 0%,100% { opacity: .2 } 50% { opacity: 1 } }
 @keyframes drift { from { transform: translateX(-4%) } to { transform: translateX(4%) } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
@@ -84,10 +82,18 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 }
 .btn-emerald { background: #1B4332 !important; color: #fff; }
 
-/* ---- Footer social icons ---- */
+/* ---- Footer dark theme & social icons ---- */
+.site-footer {
+  background: #141614;
+  color: #F5F5F0;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
 .soc { display: inline-flex; align-items: center; gap: 12px; padding: 4px 0; transition: color .35s; }
 .soc-ic { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--card); color: var(--ink);
   transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s, background .35s, color .35s, border-color .35s; }
+.site-footer .soc { color: #A1A1AA; }
+.site-footer .soc:hover { color: #F5F5F0; }
+.site-footer .soc-ic { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); color: #F5F5F0; }
 .soc:hover .soc-ic { transform: translateY(-3px) scale(1.08); color: #fff; border-color: transparent; box-shadow: 0 10px 26px -6px var(--glow), 0 0 18px var(--glow); }
 .soc.ig:hover .soc-ic { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); --glow: rgba(214,36,159,.5); }
 .soc.yt:hover .soc-ic { background: #ff0033; --glow: rgba(255,0,51,.45); }
@@ -224,7 +230,17 @@ button:disabled { opacity: .65; cursor: not-allowed; }
   .dest-cta { opacity: 1; transform: none; }
 }
 
-/* carousel controls */
+/* carousel controls & manual horizontal swipe track */
+.dest-track {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.75rem;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.dest-track::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .dest-track { scroll-padding-inline: 3.5rem; } }
 .dest-count { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .dest-count b { color: var(--ink); font-weight: 600; }
 .dest-bar { position: relative; flex: 1; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; --dp: 0; }
@@ -520,15 +536,17 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 
 /* Skip offscreen layout & paint work until scrolled near */
 .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 700px; }
-/* Mobile performance: avoid expensive backdrop blurs & continuous logo/marquee animations on small screens */
+/* Mobile performance: avoid expensive backdrop blurs, shadows & continuous animations on small screens */
 @media (max-width: 767px) {
-  .dest-pill, .cpack-tag, .exp-label, .trip-pill { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .dest-pill, .cpack-tag, .exp-label, .trip-pill, .seg-tag, .vplay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   .lx-nav, .lx-trust { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(14, 20, 18, .62) !important; }
+  .dest-card, .exp-card, .seg-card { box-shadow: 0 12px 24px -16px rgba(21,26,18,.38); }
+  .wa-ring, .waicon, .vplay::after { animation: none !important; }
 }
 
 /* ---- scroll reveal: fade + upward settle (html.reveal-ready is added by JS, so content never hides without it) ---- */
-html.reveal-ready [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform 1s cubic-bezier(.22,1,.36,1); }
-html.reveal-ready [data-reveal].is-in { opacity: 1; transform: none; }
+html.reveal-ready [data-reveal] { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1); }
+html.reveal-ready [data-reveal].is-in { opacity: 1; transform: translate3d(0, 0, 0); }
 @media (prefers-reduced-motion: reduce) { html.reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; } }
 
 /* ---- admin panel ---- */

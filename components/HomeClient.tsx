@@ -32,10 +32,7 @@ export default function HomeClient({ videos, hero, trips, places, gallery, revie
   const S = site(); // admin-edited contact + images
   const WA = waLink(greet + "I found your website and want to plan a trip.");
   const root = useRef<HTMLDivElement>(null);
-  const hs = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const destST = useRef<{ start: number; end: number; progress: number } | null>(null);
-  const scrollRefresh = useRef<(() => void) | null>(null);
   const destBar = useRef<HTMLDivElement>(null);
   const destCount = useRef<HTMLElement>(null);
   const dests = places.map((p) => {
@@ -47,124 +44,83 @@ export default function HomeClient({ videos, hero, trips, places, gallery, revie
   // distance between two cards = one "step" of the carousel
   const destStep = () => {
     const c = track.current?.children;
-    return c && c.length > 1 ? (c[1] as HTMLElement).offsetLeft - (c[0] as HTMLElement).offsetLeft : 1;
+    return c && c.length > 1 ? Math.max(1, (c[1] as HTMLElement).offsetLeft - (c[0] as HTMLElement).offsetLeft) : 340;
   };
-  // prev/next: scroll the page to the position where card i is in front (the pin maps scroll px 1:1 to track px)
+  // prev/next: smoothly scroll the horizontal track by one card (never hijacks vertical page scroll)
   const goDest = (dir: number) => {
-    const st = destST.current;
-    if (!st) return;
-    const step = destStep(), span = st.end - st.start;
-    const cur = Math.round((st.progress * span) / step);
-    const i = Math.max(0, Math.min(dests.length - 1, cur + dir));
-    const y = st.start + Math.min(i * step, span);
-    const lenis = (window as unknown as { lenis?: { scrollTo: (t: number, o?: object) => void } }).lenis;
-    if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: "smooth" });
+    const el = track.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * destStep(), behavior: "smooth" });
   };
   const SHOW = 6;
   const [allTours, setAllTours] = useState(false);
   const [showWa, setShowWa] = useState(false);
+
+  // lightweight WhatsApp button visibility toggle (only updates state when threshold is crossed)
   useEffect(() => {
-    const f = () => setShowWa(window.scrollY > window.innerHeight * 1.5); // after the pinned hero
-    f();
-    window.addEventListener("scroll", f, { passive: true });
-    return () => window.removeEventListener("scroll", f);
+    let threshold = window.innerHeight * 1.2;
+    let visible = window.scrollY > threshold;
+    setShowWa(visible);
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const next = window.scrollY > threshold;
+      if (next !== visible) {
+        visible = next;
+        setShowWa(next);
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const onResize = () => { threshold = window.innerHeight * 1.2; onScroll(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
+
+  // sync destinations progress bar and counter with manual horizontal scroll/swipe
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const maxScroll = Math.max(1, el.scrollWidth - el.clientWidth);
+      const progress = Math.min(1, Math.max(0, el.scrollLeft / maxScroll));
+      destBar.current?.style.setProperty("--dp", progress.toFixed(4));
+      const step = destStep();
+      const idx = Math.min(dests.length - 1, Math.max(0, Math.round(el.scrollLeft / step)));
+      if (destCount.current) destCount.current.textContent = pad2(idx + 1);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    sync();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [dests.length]);
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     return initFx();
   }, []);
 
-  // scroll reveal: [data-reveal] blocks fade in and settle upward as they enter the viewport
+  // scroll reveal: [data-reveal] blocks fade in and settle upward as they enter the viewport (GPU-composited, zero scroll listeners)
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
     if (!("IntersectionObserver" in window) || !els.length) return;
     document.documentElement.classList.add("reveal-ready");
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }), { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
-
-
-  // smooth scroll (desktop fine-pointer only; loaded lazily so initial mobile TBT stays low)
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    let disposed = false;
-    let cleanup: (() => void) | undefined;
-    const bootLenis = async () => {
-      const [{ default: Lenis }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("lenis"),
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ lerp: 0.09 });
-      (window as unknown as { lenis?: unknown }).lenis = lenis;
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (t: number) => lenis.raf(t * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-      cleanup = () => { gsap.ticker.remove(tick); lenis.destroy(); };
-    };
-    const t = window.setTimeout(() => { void bootLenis(); }, 600);
-    return () => { disposed = true; window.clearTimeout(t); cleanup?.(); };
-  }, []);
-
-  useEffect(() => {
-    let disposed = false;
-    let ctx: { revert: () => void } | undefined;
-    let started = false;
-    const initAnimations = async () => {
-      if (started || disposed) return;
-      started = true;
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
-      scrollRefresh.current = () => ScrollTrigger.refresh();
-      ctx = gsap.context(() => {
-        // horizontal pinned destinations
-        const dist = () => Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth + 80);
-        const tw = gsap.to(track.current, {
-          x: () => -dist(), ease: "none",
-          scrollTrigger: {
-            trigger: hs.current, pin: true, scrub: 0.6, end: () => "+=" + dist(), invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              destBar.current?.style.setProperty("--dp", self.progress.toFixed(4));
-              const i = Math.min((track.current?.children.length ?? 1) - 1, Math.round((self.progress * dist()) / destStep()));
-              if (destCount.current) destCount.current.textContent = pad2(i + 1);
-            },
-          },
-        });
-        destST.current = tw.scrollTrigger ?? null;
-        // destinations entrance: heading, then cards rise in with a stagger
-        gsap.from(".dest-head > *", { y: 36, opacity: 0, stagger: 0.08, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: hs.current, start: "top 82%" } });
-        gsap.from(".dest-in", { y: 70, opacity: 0, stagger: 0.09, duration: 1, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: hs.current, start: "top 78%" } });
-        // 3D card entrance
-        gsap.from(".trip-card", {
-          rotateX: 22, y: 90, opacity: 0, stagger: 0.12, duration: 0.9, ease: "power3.out", clearProps: "transform",
-          scrollTrigger: { trigger: "#trips", start: "top 72%" },
-        });
-        gsap.from(".step", { y: 40, opacity: 0, stagger: 0.12, duration: 0.8, scrollTrigger: { trigger: "#how", start: "top 70%" } });
-        gsap.from(".reveal", { y: 50, opacity: 0, duration: 0.9, stagger: 0.1, scrollTrigger: { trigger: "#schools", start: "top 78%" } });
-      }, root);
-    };
-    if (window.scrollY > 0) void initAnimations();
-    else {
-      window.addEventListener("scroll", initAnimations, { once: true, passive: true });
-      window.addEventListener("pointerdown", initAnimations, { once: true, passive: true });
-    }
-    return () => {
-      disposed = true;
-      window.removeEventListener("scroll", initAnimations);
-      window.removeEventListener("pointerdown", initAnimations);
-      ctx?.revert();
-    };
   }, []);
 
   const words = ["Choose a trip", "Message us", "Get your quote", "Confirm", "Meet the group", "Hit the road", "Sunrise viewing", "Mountains"];
@@ -174,31 +130,31 @@ export default function HomeClient({ videos, hero, trips, places, gallery, revie
       <LuxuryHero featured={hero.featured} trust={hero.trust} />
 
       <main>
-      {/* destinations: pinned horizontal scroll (page scroll moves the track sideways) */}
-      <section id="places" ref={hs} className="relative flex h-screen flex-col justify-center overflow-hidden">
-        <div className="dest-head flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-8 md:px-14">
+      {/* destinations: manual horizontal scroll/swipe + arrow buttons (no vertical scroll-jacking) */}
+      <section id="places" data-reveal className="relative pt-24 md:pt-32">
+        <div className="dest-head flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-7 md:px-14">
           <div>
             <div className="dest-eyebrow">Destinations &middot; Northern Pakistan</div>
             <h2 className="h-sans mt-3 text-[clamp(34px,5vw,68px)] font-semibold leading-[1.05] tracking-[-0.02em]">Where will you wake up?</h2>
             <Link href="/destinations" className="mt-2 inline-block text-sm font-semibold underline">View all destination guides &rarr;</Link>
           </div>
           {/* carousel controls live in the header so the floating chat button can never cover them */}
-        <div className="dest-ctrl">
-          <span className="dest-count h-sans"><b ref={destCount}>01</b><span> / {pad2(dests.length)}</span></span>
-          <div ref={destBar} className="dest-bar" aria-hidden="true"><span /></div>
-          <div className="flex gap-2.5">
-            <button type="button" className="dest-nav" onClick={() => goDest(-1)} aria-label="Previous destination">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-            </button>
-            <button type="button" className="dest-nav dest-nav-next" onClick={() => goDest(1)} aria-label="Next destination">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </button>
+          <div className="dest-ctrl">
+            <span className="dest-count h-sans"><b ref={destCount}>01</b><span> / {pad2(dests.length)}</span></span>
+            <div ref={destBar} className="dest-bar" aria-hidden="true"><span /></div>
+            <div className="flex gap-2.5">
+              <button type="button" className="dest-nav" onClick={() => goDest(-1)} aria-label="Previous destination">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+              </button>
+              <button type="button" className="dest-nav dest-nav-next" onClick={() => goDest(1)} aria-label="Next destination">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            </div>
           </div>
         </div>
-        </div>
-        <div ref={track} className="mt-9 flex w-max gap-6 px-8 py-3 md:px-14">
+        <div ref={track} className="dest-track mt-9 flex gap-6 overflow-x-auto px-7 py-3 md:px-14" aria-label="Northern Pakistan destinations">
           {dests.map((d) => (
-            <div key={d.name} className="dest-in h-[min(52vh,520px)] min-h-[320px] w-[min(78vw,420px)] shrink-0">
+            <div key={d.name} className="dest-in h-[min(52vh,520px)] min-h-[320px] w-[min(80vw,420px)] shrink-0 snap-start">
               <DestCard name={d.name} sub={d.sub} img={d.img} g={d.g} region={d.region} days={d.days} href={d.href} cta={d.cta} eager={false} />
             </div>
           ))}
@@ -218,13 +174,13 @@ export default function HomeClient({ videos, hero, trips, places, gallery, revie
             <Link href="/trips" className="underline" style={{ color: "var(--ink)" }}>View all packages &rarr;</Link>
           </span>
         </div>
-        <div className="tour-grid mt-9" style={{ perspective: 1200 }}>
+        <div className="tour-grid mt-9">
           {(allTours ? trips : trips.slice(0, SHOW)).map((t) => <TourCard key={t.slug} t={t} />)}
         </div>
         {trips.length > SHOW && (
           <div className="mt-9 flex justify-center">
             <button type="button" className="tour-toggle" aria-expanded={allTours}
-              onClick={() => { setAllTours((a) => !a); if (allTours) document.getElementById("trips")?.scrollIntoView({ behavior: "smooth" }); requestAnimationFrame(() => scrollRefresh.current?.()); }}>
+              onClick={() => { setAllTours((a) => !a); if (allTours) document.getElementById("trips")?.scrollIntoView({ behavior: "smooth" }); }}>
               {allTours ? "Show fewer tours" : `Show all ${trips.length} tours`}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: allTours ? "rotate(180deg)" : "none" }}><path d="M6 9l6 6 6-6" /></svg>
             </button>

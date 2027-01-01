@@ -18,50 +18,54 @@ export default function Footer() {
     ["fb", "Facebook", S.facebook], ["wa", "WhatsApp", `https://wa.me/${waNumber()}`],
   ];
   return (
-    <footer className="mx-auto max-w-[1240px] px-7 pb-14 pt-28">
-      <div className="flex flex-wrap justify-between gap-10 pt-11" style={{ borderTop: "1px solid var(--line)" }}>
-        <div className="min-w-[260px] flex-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Anazone Adventures" width={180} height={104} loading="lazy" className="h-[76px] w-auto" style={{ filter: "var(--logof)" }} />
-          <p className="mt-3.5 text-[15px]" style={{ color: "var(--muted)" }}>Your Trip, Your Way</p>
-          <p className="mt-1 text-[14px] font-medium" style={{ color: "var(--ink)" }}>Only with Anazone</p>
-          <p className="mt-3 max-w-[320px] text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-            {ENTITY_DESCRIPTION} {BRAND_CLARIFICATION}
-          </p>
-        </div>
-        <div className="min-w-[220px] flex-1 text-[15px] leading-8" style={{ color: "var(--muted)" }}>
-          <div className="mb-1.5 font-semibold" style={{ color: "var(--ink)" }}>Contact</div>
-          <div>{S.phone} (call or WhatsApp)</div><div>{S.email}</div><div>{S.address}</div>
-        </div>
-        <div className="min-w-[160px] flex-1 text-[15px] leading-8">
-          <div className="mb-1.5 font-semibold">Explore</div>
-          <nav className="flex flex-col gap-1.5 text-[14.5px]" aria-label="Footer navigation" style={{ color: "var(--muted)" }}>
-            <Link href="/trips" className="hover:underline">Tour Packages</Link>
-            <Link href="/destinations" className="hover:underline">Destinations</Link>
-            <Link href="/schools-colleges-universities" className="hover:underline">School &amp; University Trips</Link>
-            <Link href="/couples-private-trips" className="hover:underline">Couples &amp; Private Trips</Link>
-            <Link href="/offers" className="hover:underline">Group Offers</Link>
-            <Link href="/blog" className="hover:underline">Travel Blog</Link>
-            <Link href="/faq" className="hover:underline">FAQ</Link>
-            <Link href="/about" className="hover:underline">About</Link>
-            <Link href="/policies" className="hover:underline">Booking Policies</Link>
-            <Link href="/contact" className="hover:underline">Contact</Link>
-            <a href="/llms.txt" className="hover:underline">llms.txt</a>
-          </nav>
-        </div>
-        <div className="min-w-[160px] flex-1 text-[15px] leading-8">
-          <div className="mb-1.5 font-semibold">Follow</div>
-          <div className="flex flex-col gap-2">
-            {social.filter(([, , href]) => href).map(([cls, label, href]) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" className={`soc ${cls}`} aria-label={label}>
-                <span className="soc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={ICONS[cls]} /></svg></span>
-                <span>{label}</span>
-              </a>
-            ))}
+    <footer className="site-footer mt-28">
+      <div className="mx-auto max-w-[1240px] px-7 pb-14 pt-16 md:pt-20">
+        <div className="flex flex-wrap justify-between gap-10">
+          <div className="min-w-[260px] flex-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Anazone Adventures" width={180} height={104} loading="lazy" className="h-[76px] w-auto" />
+            <p className="mt-3.5 text-[15px] text-[#A1A1AA]">Your Trip, Your Way</p>
+            <p className="mt-1 text-[14px] font-medium text-[#F5F5F0]">Only with Anazone</p>
+            <p className="mt-3 max-w-[320px] text-xs leading-relaxed text-[#A1A1AA]">
+              {ENTITY_DESCRIPTION} {BRAND_CLARIFICATION}
+            </p>
+          </div>
+          <div className="min-w-[220px] flex-1 text-[15px] leading-8 text-[#A1A1AA]">
+            <div className="mb-1.5 font-semibold text-[#F5F5F0]">Contact</div>
+            <div>{S.phone} (call or WhatsApp)</div>
+            <div>{S.email}</div>
+            <div>{S.address}</div>
+          </div>
+          <div className="min-w-[160px] flex-1 text-[15px] leading-8">
+            <div className="mb-1.5 font-semibold text-[#F5F5F0]">Explore</div>
+            <nav className="flex flex-col gap-1.5 text-[14.5px] text-[#A1A1AA]" aria-label="Footer navigation">
+              <Link href="/trips" className="transition-colors hover:text-[#F5F5F0] hover:underline">Tour Packages</Link>
+              <Link href="/destinations" className="transition-colors hover:text-[#F5F5F0] hover:underline">Destinations</Link>
+              <Link href="/schools-colleges-universities" className="transition-colors hover:text-[#F5F5F0] hover:underline">School &amp; University Trips</Link>
+              <Link href="/couples-private-trips" className="transition-colors hover:text-[#F5F5F0] hover:underline">Couples &amp; Private Trips</Link>
+              <Link href="/offers" className="transition-colors hover:text-[#F5F5F0] hover:underline">Group Offers</Link>
+              <Link href="/blog" className="transition-colors hover:text-[#F5F5F0] hover:underline">Travel Blog</Link>
+              <Link href="/faq" className="transition-colors hover:text-[#F5F5F0] hover:underline">FAQ</Link>
+              <Link href="/about" className="transition-colors hover:text-[#F5F5F0] hover:underline">About</Link>
+              <Link href="/policies" className="transition-colors hover:text-[#F5F5F0] hover:underline">Booking Policies</Link>
+              <Link href="/contact" className="transition-colors hover:text-[#F5F5F0] hover:underline">Contact</Link>
+              <a href="/llms.txt" className="transition-colors hover:text-[#F5F5F0] hover:underline">llms.txt</a>
+            </nav>
+          </div>
+          <div className="min-w-[160px] flex-1 text-[15px] leading-8">
+            <div className="mb-1.5 font-semibold text-[#F5F5F0]">Follow</div>
+            <div className="flex flex-col gap-2">
+              {social.filter(([, , href]) => href).map(([cls, label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer" className={`soc ${cls}`} aria-label={label}>
+                  <span className="soc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={ICONS[cls]} /></svg></span>
+                  <span>{label}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
+        <div className="mt-12 border-t border-white/10 pt-6 text-xs text-[#A1A1AA]">&copy; {new Date().getFullYear()} Anazone Adventures</div>
       </div>
-      <div className="mt-10 text-xs" style={{ color: "var(--muted)" }}>&copy; {new Date().getFullYear()} Anazone Adventures</div>
     </footer>
   );
 }
